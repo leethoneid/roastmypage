@@ -104,6 +104,7 @@ f.addEventListener('submit',async e=>{
         <span class="stat">CTAs found <b>${d.stats.ctas.length}</b></span>
       </div>
       ${d.warning?`<div class="card" style="border-left-color:var(--ember)">⚠️ ${esc(d.warning)}</div>`:''}
+      ${d.ai?`<div style="color:var(--muted);font-size:13px;margin:6px 0">🔥 AI roast by ${esc(d.ai.model)} on Nebius Token Factory</div>`:''}
       ${d.roasts.length?'<h2>🍗 The roast</h2>'+d.roasts.map(x=>`<div class="card">${esc(x)}</div>`).join(''):''}
       ${d.fixes.length?'<h2>🛠️ Fix these, in this order</h2>'+d.fixes.map((x,i)=>`<div class="card fix"><b>${i+1}.</b> ${esc(x)}</div>`).join(''):''}
       <p class="hint" style="margin-top:22px">Fixed something? Run it again and watch the score climb. Screenshot your grade and share it — misery loves company.</p>`;
