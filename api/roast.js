@@ -122,8 +122,21 @@ function analyze(url, html, status, ms, bytes) {
     : score >= 25 ? "Visitors are bouncing so hard they need helmets."
     : "This isn't a landing page, it's a witness protection program for your product.";
 
+  // JS-rendered shell detection: lots of script, almost no readable text.
+  // The roast can only judge the HTML shell, not the rendered app — say so.
+  const scriptBytes = [...html.matchAll(/<script[\s\S]*?<\/script>/gi)]
+    .reduce((a, m) => a + m[0].length, 0);
+  const jsShell =
+    words < 60 &&
+    (scriptBytes > html.length * 0.4 ||
+      /id=["'](root|app|__next)["']/i.test(html) ||
+      /__NEXT_DATA__|window\.__NUXT__|data-reactroot/i.test(html));
+  const warning = jsShell
+    ? "Heads up: this page looks JavaScript-rendered — the HTML shell has almost no readable text, so I graded the shell (title, meta, structure), not your rendered copy. Scores for headline/CTA/content may be unfair. For a true roast, server-render your landing page (also better for Google and link previews)."
+    : null;
+
   return {
-    url, status, score, grade, verdict,
+    url, status, score, grade, verdict, warning,
     title: title || null,
     headline: h1s[0] || null,
     stats: { words, images: imgs.length, ctas: ctas.slice(0, 5), loadMs: ms, htmlKB: Math.round(bytes / 1024) },
