@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoastMyPage — AI roasts your landing page, then tells you how to fix it</title>
+<meta name="description" content="Paste your landing page URL. Get a brutally honest roast, a conversion score, and a concrete fix list in 30 seconds. Free.">
+<meta property="og:title" content="RoastMyPage">
+<meta property="og:description" content="Your landing page is losing you customers. Find out why — the hard way.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+<style>
+  :root{
+    --bg:#14100d; --panel:#1e1813; --line:#3a2d20; --ink:#f5ead9; --dim:#b8a88f;
+    --flame:#ff6b1a; --ember:#ffb03a; --good:#7ee081; --bad:#ff5d5d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#3a1e08 0%,var(--bg) 55%);color:var(--ink);
+    font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+  .wrap{max-width:880px;margin:0 auto;padding:48px 20px 80px}
+  .badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 14px;
+    font-size:13px;color:var(--ember);letter-spacing:.12em;text-transform:uppercase}
+  h1{font-size:clamp(40px,7vw,72px);line-height:1.02;margin:18px 0 10px;font-weight:900}
+  h1 .fire{background:linear-gradient(92deg,var(--flame),var(--ember));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--dim);font-size:19px;line-height:1.5;max-width:640px}
+  form{display:flex;gap:10px;margin:30px 0 8px;flex-wrap:wrap}
+  input{flex:1;min-width:260px;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:16px 18px;color:var(--ink);font-size:17px;outline:none}
+  input:focus{border-color:var(--flame)}
+  button{background:linear-gradient(92deg,var(--flame),#ff8a1a);border:0;border-radius:14px;color:#1a0e02;
+    font-weight:800;font-size:17px;padding:16px 26px;cursor:pointer}
+  button:disabled{opacity:.55;cursor:wait}
+  .hint{color:var(--dim);font-size:14px}
+  #out{margin-top:36px;display:none}
+  .scorebar{display:flex;gap:22px;align-items:center;background:var(--panel);border:1px solid var(--line);
+    border-radius:20px;padding:24px;flex-wrap:wrap}
+  .score{font-size:84px;font-weight:900;line-height:1}
+  .grade{font-size:15px;border:2px solid currentColor;border-radius:10px;padding:2px 12px;font-weight:800}
+  .verdict{font-size:20px;line-height:1.45;flex:1;min-width:240px}
+  .meta{color:var(--dim);font-size:14px;margin-top:6px;word-break:break-all}
+  h2{margin:34px 0 12px;font-size:24px}
+  .card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--bad);
+    border-radius:14px;padding:16px 18px;margin:10px 0;line-height:1.55;font-size:16.5px}
+  .card.fix{border-left-color:var(--good)}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--dim)}
+  .stat b{color:var(--ink)}
+  .err{background:#3a1414;border:1px solid #6e2424;border-radius:14px;padding:16px 18px;line-height:1.55}
+  footer{margin-top:60px;color:var(--dim);font-size:14px;line-height:1.7}
+  a{color:var(--ember)}
+  .flames{letter-spacing:6px;font-size:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">🔥 Free · 30 seconds · No signup</span>
+  <h1>Your landing page<br>is <span class="fire">losing customers.</span></h1>
+  <p class="sub">Paste the URL. We fetch it, grade it like a conversion auditor with no filter,
+     and hand you the exact fix list. Roast the page, never the person.</p>
+
+  <form id="f">
+    <input id="u" type="text" placeholder="https://yourproduct.com" autocomplete="off" spellcheck="false">
+    <button id="b" type="submit">Roast it 🔥</button>
+  </form>
+  <div class="hint">Try it on your own page first. Then send it to a friend whose page needs it more.</div>
+
+  <div id="out"></div>
+
+  <footer>
+    Built in 7 days for <b>Merry Shipmas</b> 🎄 by <a href="https://github.com/leethoneid">@leethoneid</a>.
+    Open source: <a href="https://github.com/leethoneid/roastmypage">github.com/leethoneid/roastmypage</a>.<br>
+    We fetch your page once to grade it and cache the result for 5 minutes. No accounts, no tracking pixels, no mercy.
+  </footer>
+</div>
+
+<script>
+const f=document.getElementById('f'),u=document.getElementById('u'),b=document.getElementById('b'),out=document.getElementById('out');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+f.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const url=u.value.trim(); if(!url) return;
+  b.disabled=true; b.textContent='Roasting… 🔥';
+  out.style.display='block';
+  out.innerHTML='<div class="card">Fetching the page and sharpening knives…</div>';
+  try{
+    const r=await fetch('/api/roast?url='+encodeURIComponent(url));
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||'Something burned that should not have.');
+    const color=d.score>=70?'var(--good)':d.score>=45?'var(--ember)':'var(--bad)';
+    const flames='🔥'.repeat(Math.max(1,Math.round((100-d.score)/20)));
+    out.innerHTML=`
+      <div class="scorebar">
+        <div><div class="score" style="color:${color}">${d.score}</div>
+        <span class="grade" style="color:${color}">GRADE ${esc(d.grade)}</span>
+        <div class="flames">${flames}</div></div>
+        <div class="verdict">${esc(d.verdict)}
+          <div class="meta">${esc(d.url)}${d.title?' · “'+esc(d.title)+'”':''}</div>
+        </div>
+      </div>
+      <div class="stats">
+        <span class="stat">Words <b>${d.stats.words}</b></span>
+        <span class="stat">Images <b>${d.stats.images}</b></span>
+        <span class="stat">Load <b>${(d.stats.loadMs/1000).toFixed(1)}s</b></span>
+        <span class="stat">HTML <b>${d.stats.htmlKB}KB</b></span>
+        <span class="stat">CTAs found <b>${d.stats.ctas.length}</b></span>
+      </div>
+      ${d.roasts.length?'<h2>🍗 The roast</h2>'+d.roasts.map(x=>`<div class="card">${esc(x)}</div>`).join(''):''}
+      ${d.fixes.length?'<h2>🛠️ Fix these, in this order</h2>'+d.fixes.map((x,i)=>`<div class="card fix"><b>${i+1}.</b> ${esc(x)}</div>`).join(''):''}
+      <p class="hint" style="margin-top:22px">Fixed something? Run it again and watch the score climb. Screenshot your grade and share it — misery loves company.</p>`;
+  }catch(err){
+    out.innerHTML=`<div class="err">😬 ${esc(err.message)}</div>`;
+  }finally{
+    b.disabled=false; b.textContent='Roast it 🔥';
+  }
+});
+</script>
+</body>
+</html>
